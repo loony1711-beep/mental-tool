@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>Mental Quick Tool</title>
+<style>
+:root{
+  --bg:#10090b;--panel:#1a1013;--panel2:#241317;--line:rgba(232,196,181,.14);
+  --text:#fff7ef;--muted:#baa9a5;--purple:#a56c78;--mint:#8faa92;
+  --pink:#c97882;--yellow:#e6ad72;--neon:#d89a72;--shadow:0 24px 64px rgba(0,0,0,.48);
+  --reset:#c97882;--reset-soft:#e9a08f;--breath:#e49a61;--breath-soft:#f0bd8c;--focus:#8faa92;--focus-soft:#b8c8b3
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:
+radial-gradient(circle at 18% 8%,rgba(201,120,130,.08),transparent 30%),
+radial-gradient(circle at 84% 82%,rgba(228,154,97,.06),transparent 34%),var(--bg);
+color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100svh}
+button{font:inherit}
+.app{width:min(100%,540px);min-height:100svh;margin:auto;padding:max(22px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.brand{font-size:.8rem;font-weight:900;letter-spacing:.16em;color:var(--muted)}
+.badge{padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);font-size:.75rem;font-weight:900}
+.progress{height:7px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-bottom:25px}
+.progress>div{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--reset),var(--breath),var(--focus));box-shadow:0 0 14px rgba(228,154,97,.18);transition:width .3s}
+.screen{display:none;flex:1;animation:in .28s ease}.screen.active{display:flex;flex-direction:column}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1,h2,p{margin-top:0}h1{font-size:clamp(2.1rem,9vw,3.3rem);line-height:1.05;letter-spacing:-.055em;margin-bottom:10px}
+h2{font-size:clamp(1.55rem,6vw,2.15rem);line-height:1.2;letter-spacing:-.04em;margin-bottom:10px}
+.eyebrow{font-size:.78rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--breath-soft);margin-bottom:8px}
+.desc{color:var(--muted);font-size:.95rem;line-height:1.65;margin-bottom:22px}
+.panel{border:1px solid var(--line);border-radius:25px;background:linear-gradient(180deg,rgba(30,17,20,.98),rgba(18,10,12,.98));box-shadow:var(--shadow)}
+.tool-grid{display:grid;gap:13px;margin-top:8px}
+.tool-card{width:100%;min-height:126px;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(32,18,21,.97),rgba(19,11,13,.97));color:var(--text);text-align:left;cursor:pointer;display:grid;grid-template-columns:58px 1fr;gap:15px;align-items:center;transition:.18s;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.tool-card:active,.btn:active,.chip:active,.action:active,.choice:active,.focus-target:active{transform:scale(.98)}
+.tool-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:1.65rem;font-weight:900;background:rgba(228,154,97,.07);border:1px solid rgba(228,154,97,.22);color:#ffe7d2;box-shadow:0 0 20px rgba(228,154,97,.055)}
+.tool-title{font-size:1.2rem;font-weight:950;margin-bottom:4px}.tool-sub{color:var(--muted);font-size:.85rem;line-height:1.45}
+.choice-grid{display:grid;gap:12px}
+.choice{width:100%;padding:17px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.05);color:var(--text);text-align:left;cursor:pointer}
+.choice strong{display:block;font-size:1rem;margin-bottom:4px}.choice span{color:var(--muted);font-size:.82rem}
+.btn{width:100%;min-height:55px;border:0;border-radius:16px;cursor:pointer;font-weight:900}
+.primary{background:linear-gradient(135deg,#c97882,#b75f6c);color:#fff;box-shadow:0 12px 28px rgba(183,95,108,.22),0 0 0 1px rgba(228,154,97,.06)}
+.secondary{background:rgba(255,255,255,.055);border:1px solid var(--line);color:#fff2e9}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.stack{display:grid;gap:11px;margin-top:18px}
+.counter{position:sticky;top:8px;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:13px 15px;margin-bottom:16px;border:1px solid var(--line);border-radius:16px;background:rgba(22,12,15,.94);backdrop-filter:blur(12px)}
+.counter span{color:var(--muted);font-size:.82rem}
+.thoughts{display:flex;flex-wrap:wrap;gap:9px}
+.chip{padding:11px 14px;min-height:45px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.055);color:#f2f4ff;cursor:pointer;line-height:1.3}
+.chip.selected{border-color:rgba(103,241,207,.62);background:rgba(103,241,207,.09);box-shadow:0 0 0 3px rgba(103,241,207,.045),0 0 18px rgba(103,241,207,.08);color:#effffb}
+.sticky{position:sticky;bottom:0;margin-top:auto;padding-top:18px;background:linear-gradient(180deg,transparent,var(--bg) 28%)}
+.release-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.instruction{min-height:112px;padding:17px;margin-bottom:24px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.045);display:grid;place-items:center;color:#d8def0;line-height:1.7}
+.release-word{position:relative;width:min(100%,365px);min-height:178px;margin:auto;padding:30px 22px;border:1px solid rgba(125,134,255,.46);border-radius:30px;background:radial-gradient(circle at 50% 35%,rgba(125,134,255,.11),transparent 62%),linear-gradient(180deg,rgba(18,21,34,.97),rgba(10,14,22,.97));color:#fff;cursor:pointer;box-shadow:0 20px 52px rgba(0,0,0,.46),0 0 28px rgba(103,241,207,.065);animation:pulse 2.2s infinite}
+.release-word b{display:block;padding-bottom:25px;font-size:clamp(1.4rem,7vw,2rem);line-height:1.3}
+.release-word:after{content:"TAP TO RESET";position:absolute;bottom:17px;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:900;letter-spacing:.16em;color:#9bf7df;white-space:nowrap;animation:blink 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.025);box-shadow:0 22px 58px rgba(0,0,0,.46),0 0 34px rgba(103,241,207,.14)}}
+@keyframes blink{50%{opacity:.4}}
+.release-word.out{animation:none;opacity:0;transform:scale(.92) translateY(24px);filter:blur(8px);transition:1.25s cubic-bezier(.22,.61,.36,1)}
+.release-status{text-align:center;margin-top:20px;color:var(--muted);font-size:.83rem;font-weight:900;letter-spacing:.08em}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{grid-column:1/-1;margin-top:9px;color:var(--muted);font-size:.74rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.action{min-height:100px;padding:13px 10px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.05);color:#fff;cursor:pointer;text-align:center}
+.action .ico{font-size:1.35rem;margin-bottom:7px}.action .lab{font-size:.88rem;font-weight:850;line-height:1.35}
+.action.selected{border-color:rgba(103,241,207,.68);background:rgba(103,241,207,.09);box-shadow:0 0 0 3px rgba(103,241,207,.045),0 0 18px rgba(103,241,207,.07)}
+.complete{margin:auto;padding:23px;text-align:center}
+.ring{width:90px;height:90px;margin:0 auto 20px;border:2px solid rgba(85,215,199,.67);border-radius:50%;display:grid;place-items:center;font-size:2rem;background:rgba(85,215,199,.08);box-shadow:0 0 45px rgba(85,215,199,.18)}
+.result{padding:20px;margin:22px 0;border:1px solid rgba(85,215,199,.38);border-radius:18px;background:rgba(85,215,199,.08)}
+.result small{display:block;color:var(--mint);font-weight:900;letter-spacing:.14em;margin-bottom:7px}.result strong{font-size:1.3rem}
+.breath-center{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative;overflow:hidden}
+.breath-prep{min-height:220px;display:grid;place-items:center;text-align:center;padding:20px}
+.prep-message{font-size:clamp(1.35rem,6vw,2rem);font-weight:900;line-height:1.45;color:#fff0e4;opacity:0;transform:translateY(8px);transition:.5s ease}
+.prep-message.show{opacity:1;transform:none}
+.prep-countdown{font-size:clamp(3rem,18vw,6rem);font-weight:950;color:var(--breath-soft);text-shadow:0 0 30px rgba(228,154,97,.18)}
+.breath-orbit{position:relative;width:250px;height:250px;margin:8px auto 28px;display:grid;place-items:center}
+.breath-wave{position:absolute;inset:22px;border-radius:50%;border:1px solid rgba(240,189,140,.0);opacity:0;pointer-events:none}
+.breath-wave.release{animation:breathWave 1.8s ease-out}
+@keyframes breathWave{0%{transform:scale(.72);opacity:.36;border-color:rgba(240,189,140,.42)}100%{transform:scale(1.45);opacity:0;border-color:rgba(240,189,140,0)}}
+.breath-circle{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(240,189,140,.48);background:radial-gradient(circle at 42% 38%,rgba(240,189,140,.26),rgba(228,154,97,.13) 38%,rgba(92,37,43,.16) 72%);box-shadow:0 0 55px rgba(228,154,97,.16),inset 0 0 28px rgba(255,240,225,.05);transform:scale(.88);will-change:transform,box-shadow,background}
+.breath-circle.inhale{box-shadow:0 0 85px rgba(228,154,97,.28),inset 0 0 38px rgba(255,239,223,.07);background:radial-gradient(circle at 42% 38%,rgba(255,210,166,.32),rgba(228,154,97,.18) 42%,rgba(92,37,43,.13) 74%)}
+.breath-circle.exhale{box-shadow:0 0 38px rgba(201,120,130,.13),inset 0 0 22px rgba(255,239,223,.035)}
+.breath-word{font-size:1.45rem;font-weight:950;color:#fff7ef}.breath-count{margin-top:8px;color:var(--muted);font-size:.9rem}
+.timer{font-size:.95rem;font-weight:900;color:#d7b9ad;margin-bottom:12px}
+.breath-end-btn{position:sticky;bottom:0;margin-top:auto;align-self:center;width:auto;min-width:112px;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(240,189,140,.18);color:#d9c2b8;font-weight:850;cursor:pointer;backdrop-filter:blur(10px)}
+.breath-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(8,4,5,.72);backdrop-filter:blur(10px)}
+.breath-modal.show{display:flex}
+.breath-modal-card{width:min(100%,390px);padding:24px;border:1px solid rgba(240,189,140,.18);border-radius:24px;background:linear-gradient(180deg,rgba(37,19,23,.98),rgba(22,11,14,.98));box-shadow:var(--shadow);text-align:center}
+.breath-modal-card h3{margin:0 0 8px;font-size:1.45rem}.breath-modal-card p{color:var(--muted);line-height:1.6;margin-bottom:18px}
+.breath-modal-actions{display:grid;gap:10px}
+.theme-reset .eyebrow{color:var(--reset-soft)}
+.theme-breath .eyebrow{color:var(--breath-soft)}
+.theme-focus .eyebrow{color:var(--focus-soft)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.sound-toggle{padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);color:var(--muted);font-size:.68rem;font-weight:900;letter-spacing:.07em;cursor:pointer}
+.sound-toggle.off{opacity:.55}
+.focus-start{margin:auto;padding:22px;text-align:center}
+.focus-mode-grid{display:grid;gap:12px;margin:18px 0}
+.focus-mode-card{width:100%;padding:18px;border:1px solid rgba(143,170,146,.2);border-radius:20px;background:linear-gradient(145deg,rgba(143,170,146,.09),rgba(255,255,255,.025));color:var(--text);text-align:left;cursor:pointer;display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;transition:.18s}
+.focus-mode-card:active{transform:scale(.985)}
+.focus-mode-icon{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:rgba(143,170,146,.11);border:1px solid rgba(184,200,179,.22);font-size:1.45rem;color:#dce8d8}
+.focus-mode-card strong{display:block;font-size:1.04rem;margin-bottom:4px}.focus-mode-card span{display:block;color:var(--muted);font-size:.81rem;line-height:1.45}
+.difficulty-grid{display:grid;gap:11px;margin:20px 0}.difficulty-card{width:100%;padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.045);color:var(--text);text-align:left;cursor:pointer}.difficulty-card strong{display:block;margin-bottom:5px}.difficulty-card span{color:var(--muted);font-size:.82rem;line-height:1.5}
+.focus-prep-wrap{flex:1;display:grid;place-items:center;text-align:center}.focus-prep-symbol{width:132px;height:132px;margin:20px auto;border-radius:36px;display:grid;place-items:center;font-size:4rem;font-weight:900;color:#e9f2e5;background:radial-gradient(circle at 40% 35%,rgba(184,200,179,.22),rgba(143,170,146,.08));border:1px solid rgba(184,200,179,.32);box-shadow:0 0 55px rgba(143,170,146,.12)}
+.focus-prep-count{font-size:clamp(3rem,16vw,5rem);font-weight:950;color:var(--focus-soft);min-height:1.15em}
+.focus-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.focus-mode-label{color:var(--focus-soft);font-size:.76rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.focus-time{font-size:1.1rem;font-weight:950;font-variant-numeric:tabular-nums}
+.focus-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.focus-stat{padding:10px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);text-align:center}.focus-stat small{display:block;color:var(--muted);font-size:.66rem;margin-bottom:3px}.focus-stat strong{font-size:.9rem}
+.focus-instruction{min-height:46px;margin-bottom:11px;color:#dce8d8;font-size:.9rem;font-weight:850;text-align:center;display:grid;place-items:center}
+.focus-board{position:relative;min-height:430px;border:1px solid rgba(143,170,146,.2);border-radius:25px;background:radial-gradient(circle at 50% 30%,rgba(143,170,146,.055),transparent 45%),linear-gradient(180deg,rgba(11,16,16,.98),rgba(6,10,10,.98));overflow:hidden;box-shadow:var(--shadow);touch-action:manipulation}
+.focus-board.error{animation:errorFlash .28s ease}
+@keyframes errorFlash{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:inset 0 0 0 2px rgba(210,92,92,.32),0 0 28px rgba(210,92,92,.08)}}
+.focus-item{position:absolute;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;font-weight:900;line-height:1;transition:transform .12s,opacity .15s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}.focus-item:active{transform:scale(.9)}
+.focus-item.track-target{border-radius:50%;background:rgba(143,170,146,.12);border:1px solid rgba(184,200,179,.32);box-shadow:0 0 24px rgba(143,170,146,.12);animation:trackBreathe 1.2s ease-in-out infinite}
+.focus-item.track-distractor{opacity:.55}
+@keyframes trackBreathe{50%{transform:scale(1.06)}}
+.focus-level-toast{position:absolute;left:50%;top:50%;z-index:8;padding:12px 18px;border:1px solid rgba(184,200,179,.28);border-radius:999px;background:rgba(12,18,17,.91);color:#eaf4e6;font-weight:900;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;transition:.25s}.focus-level-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.focus-target-guide{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(184,200,179,.2);border-radius:999px;background:rgba(143,170,146,.07)}.focus-target-guide b{font-size:1.45rem}
+.focus-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.focus-result-card{padding:16px 10px;border:1px solid rgba(143,170,146,.2);border-radius:17px;background:rgba(143,170,146,.07)}.focus-result-card small{display:block;color:var(--muted);font-size:.7rem;margin-bottom:5px}.focus-result-card strong{font-size:1.15rem}
+.focus-feedback{padding:18px;border:1px solid rgba(184,200,179,.21);border-radius:18px;background:linear-gradient(145deg,rgba(143,170,146,.09),rgba(255,255,255,.025));line-height:1.7;color:#e8eee5;text-align:left}.focus-feedback-title{display:block;color:var(--focus-soft);font-size:.75rem;font-weight:950;letter-spacing:.12em;margin-bottom:7px}
+.focus-end-btn{margin-top:12px}
+.focus-start{margin:auto;padding:22px;text-align:center}
+.note{color:var(--muted);font-size:.8rem;line-height:1.55}
+.toast{position:fixed;left:50%;bottom:30px;z-index:100;width:min(calc(100% - 36px),430px);padding:14px;border:1px solid var(--line);border-radius:15px;background:rgba(35,18,22,.96);text-align:center;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.custom-action-note{margin-top:16px;padding:16px 17px;border:1px solid rgba(103,241,207,.18);border-radius:17px;background:linear-gradient(180deg,rgba(103,241,207,.045),rgba(125,134,255,.03));color:#aeb7c8;font-size:.84rem;line-height:1.65;box-shadow:inset 0 1px 0 rgba(255,255,255,.02)}
+.custom-action-note strong{color:#e7eaff;font-size:.88rem}
+@media(max-width:370px){.action-grid{grid-template-columns:1fr}.app{padding-left:14px;padding-right:14px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="topbar"><div class="brand">MENTAL QUICK TOOL</div><div class="top-actions"><button class="sound-toggle" id="soundToggle" onclick="toggleSound()" aria-label="사운드 켜기 또는 끄기">SOUND ON</button><div class="badge" id="badge">HOME</div></div></header>
+<div class="progress"><div id="progressFill"></div></div>
+
+<section class="screen active" id="home">
+  <p class="eyebrow">Quick Mental Training</p>
+  <h1>MENTAL<br>QUICK TOOL</h1>
+  <p class="desc">지금 필요한 도구 하나를 선택하세요.<br>짧게 멈추고, 다시 내 플레이로 돌아옵니다.</p>
+  <div class="tool-grid">
+    <button class="tool-card" onclick="openReset()"><div class="tool-icon">↻</div><div><div class="tool-title">RESET</div><div class="tool-sub">생각을 잠시 내려놓고 다음 행동으로 이동하기</div></div></button>
+    <button class="tool-card" onclick="openBreath()"><div class="tool-icon">◌</div><div><div class="tool-title">BREATH</div><div class="tool-sub">호흡 리듬을 따라 몸과 마음 안정시키기</div></div></button>
+    <button class="tool-card" onclick="openFocus()"><div class="tool-icon">◎</div><div><div class="tool-title">FOCUS</div><div class="tool-sub">방해 자극을 지나 목표에 주의 모으기</div></div></button>
+  </div>
+</section>
+
+<section class="screen theme-reset" id="resetSituation">
+  <p class="eyebrow">Reset · Step 1</p><h2>지금은 언제인가요?</h2><p class="desc">현재 상황에 가까운 항목을 선택하세요.</p>
+  <div class="choice-grid">
+    <button class="choice" onclick="chooseSituation('before')"><strong>경기 전</strong><span>시작 전, 대기 중, 워밍업 중</span></button>
+    <button class="choice" onclick="chooseSituation('during')"><strong>경기 중</strong><span>세트 사이, 라운드 사이, 잠시 멈춘 순간</span></button>
+    <button class="choice" onclick="chooseSituation('after')"><strong>경기 후</strong><span>경기 직후, 회복 중, 하루를 정리하는 시간</span></button>
+  </div>
+  <div class="stack"><button class="btn secondary" onclick="goHome()">MAIN MENU</button></div>
+</section>
+
+<section class="screen theme-reset" id="resetThoughts">
+  <p class="eyebrow">Reset · Step 1</p><h2>지금 나를 방해하는 생각 3개를 선택하세요.</h2>
+  <p class="desc">정답보다 지금 가장 크게 느껴지는 생각을 고르세요.</p>
+  <div class="counter"><strong id="thoughtCount">0 / 3</strong><span id="situationName"></span></div>
+  <div class="thoughts" id="thoughtGrid"></div>
+  <div class="sticky"><button class="btn primary" id="releaseStart" onclick="startRelease()" disabled>선택 완료</button></div>
+</section>
+
+<section class="screen theme-reset" id="resetRelease">
+  <div class="release-wrap">
+    <p class="eyebrow">Reset · Step 2</p><h2>선택한 생각을 잠시 내려놓습니다.</h2>
+    <div class="instruction" id="releaseInstruction"></div>
+    <button class="release-word" id="releaseButton" onclick="releaseThought()"><b id="releaseText"></b></button>
+    <div class="release-status" id="releaseStatus"></div>
+  </div>
+</section>
+
+<section class="screen theme-reset" id="resetAction">
+  <p class="eyebrow">Reset · Step 3</p><h2>지금 내 상태를 위해 바로 할 수 있는 행동 하나를 선택하세요.</h2>
+  <p class="desc">가장 완벽한 행동보다 지금 실제로 가능한 작은 행동을 고르세요.</p>
+  <div class="action-grid" id="actionGrid"></div>
+  <div class="custom-action-note">
+    <strong>예시에 없는 행동도 괜찮습니다.</strong><br>
+    지금 나를 위해 도움이 되는 행동이 떠오른다면, 그 행동을 바로 실행해보세요.
+  </div>
+  <div class="sticky"><button class="btn primary" id="actionComplete" onclick="finishReset()" disabled>이 행동으로 시작하기</button></div>
+</section>
+
+<section class="screen theme-reset" id="resetComplete">
+  <div class="panel complete"><div class="ring">✓</div><p class="eyebrow">Mission Complete</p><h1>RESET COMPLETE</h1>
+  <p class="desc">방해되는 생각을 잠시 정리했습니다. 이제 선택한 행동으로 이동하세요.</p>
+  <div class="result"><small>YOUR NEXT ACTION</small><strong id="finalAction"></strong></div>
+  <p class="note">생각이 다시 떠올라도 괜찮습니다.<br>지금의 작은 행동 하나가 다음 플레이를 바꿀 수 있습니다.</p>
+  <div class="stack"><button class="btn primary" onclick="openReset()">RESET AGAIN</button><button class="btn secondary" onclick="goHome()">MAIN MENU</button></div></div>
+</section>
+
+<section class="screen theme-breath" id="breathIntro">
+  <div class="panel focus-start"><p class="eyebrow">Breath</p><h1>BREATH</h1>
+  <p class="desc">4초 동안 천천히 들이마시고, 6초 동안 길게 내쉽니다.<br>필요한 만큼 반복한 뒤 직접 마칠 수 있어요.</p>
+  <div class="stack"><button class="btn primary" style="background:linear-gradient(135deg,var(--breath),#cb7f4f)" onclick="startBreath()">START BREATHING</button><button class="btn secondary" onclick="goHome()">MAIN MENU</button></div></div>
+</section>
+
+<section class="screen theme-breath" id="breathPrep">
+  <div class="breath-center">
+    <p class="eyebrow">Breath Preparation</p>
+    <div class="breath-prep"><div id="prepMessage" class="prep-message">편안한 자세를 만들어보세요.</div></div>
+  </div>
+</section>
+
+<section class="screen theme-breath" id="breathPlay">
+  <div class="breath-center">
+    <p class="eyebrow">Breath Training</p><div class="timer" id="breathRound">완료한 호흡 0회</div>
+    <div class="breath-orbit"><div class="breath-wave" id="breathWave"></div><div class="breath-circle" id="breathCircle"><div><div class="breath-word" id="breathWord">준비</div><div class="breath-count" id="breathCount"></div></div></div></div>
+    <p class="desc" id="breathGuide">원을 바라보며 편안하게 호흡하세요.</p>
+    <button class="breath-end-btn" onclick="openBreathEndModal()">여기까지</button>
+  </div>
+</section>
+
+<section class="screen theme-breath" id="breathComplete">
+  <div class="panel complete"><div class="ring" style="border-color:rgba(228,154,97,.55);background:rgba(228,154,97,.08);box-shadow:0 0 45px rgba(228,154,97,.16)">◌</div><p class="eyebrow">Breath Complete</p><h1>BREATH COMPLETE</h1>
+  <p class="desc" id="breathCompleteText">필요한 만큼 호흡을 마쳤습니다. 지금 몸의 긴장 정도를 한 번 확인하세요.</p>
+  <div class="stack"><button class="btn primary" style="background:linear-gradient(135deg,var(--breath),#cb7f4f)" onclick="startBreath()">다시 시작</button><button class="btn secondary" onclick="goHome()">메인으로</button></div></div>
+</section>
+
+<section class="screen theme-focus" id="focusIntro">
+  <div class="panel focus-start"><p class="eyebrow">Focus Training</p><h1>FOCUS</h1>
+  <p class="desc">지금 필요한 집중 방식 하나를 선택하세요.<br>속도보다 정확하게, 흐름을 끊지 않고 이어갑니다.</p>
+  <div class="focus-mode-grid">
+    <button class="focus-mode-card" onclick="selectFocusMode('search')"><div class="focus-mode-icon">⌖</div><div><strong>탐색 모드</strong><span>여러 자극 속에서 목표 도형만 선택합니다. 난이도는 자동으로 올라갑니다.</span></div></button>
+    <button class="focus-mode-card" onclick="selectFocusMode('track')"><div class="focus-mode-icon">◎</div><div><strong>추적 모드</strong><span>이동하는 목표에 주의를 유지하며 다음 위치로 빠르게 전환합니다.</span></div></button>
+    <button class="focus-mode-card" onclick="openChallengeDifficulty()"><div class="focus-mode-icon">◇</div><div><strong>챌린지 모드</strong><span>탐색과 추적이 번갈아 나타납니다. 현재 상태에 맞춰 난이도를 선택합니다.</span></div></button>
+  </div>
+  <button class="btn secondary" onclick="goHome()">MAIN MENU</button></div>
+</section>
+
+<section class="screen theme-focus" id="focusDifficulty">
+  <p class="eyebrow">Focus · Challenge</p><h2>난이도를 선택하세요.</h2><p class="desc">경기 전에는 무리하게 높은 단계보다, 정확하게 마칠 수 있는 단계를 선택하세요.</p>
+  <div class="difficulty-grid">
+    <button class="difficulty-card" onclick="selectChallenge('easy')"><strong>편안하게</strong><span>도형과 색의 차이가 분명하고 전환 속도가 여유롭습니다.</span></button>
+    <button class="difficulty-card" onclick="selectChallenge('normal')"><strong>집중해서</strong><span>비슷한 도형과 색이 섞이며 중간 속도로 전환됩니다.</span></button>
+    <button class="difficulty-card" onclick="selectChallenge('hard')"><strong>도전하기</strong><span>유사한 자극이 많고 빠른 탐색과 주의 전환이 필요합니다.</span></button>
+  </div>
+  <div class="stack"><button class="btn secondary" onclick="openFocus()">뒤로</button></div>
+</section>
+
+<section class="screen theme-focus" id="focusPrep">
+  <div class="focus-prep-wrap"><div><p class="eyebrow" id="focusPrepEyebrow">Focus Preparation</p><h2 id="focusPrepTitle">목표에 주의를 모읍니다.</h2><p class="desc" id="focusPrepDesc">빠르게보다 정확하게 시작하세요.</p><div class="focus-prep-symbol" id="focusPrepSymbol">▲</div><div class="focus-prep-count" id="focusPrepCount">3</div></div></div>
+</section>
+
+<section class="screen theme-focus" id="focusPlay">
+  <div class="focus-topline"><span class="focus-mode-label" id="focusModeLabel">SEARCH</span><strong class="focus-time" id="focusTime">00:45</strong></div>
+  <div class="focus-hud"><div class="focus-stat"><small>정확도</small><strong id="focusAccuracy">100%</strong></div><div class="focus-stat"><small>평균 반응</small><strong id="focusReaction">—</strong></div><div class="focus-stat"><small>난이도</small><strong id="focusLevel">1</strong></div></div>
+  <div class="focus-instruction" id="focusInstruction"></div>
+  <div class="focus-board" id="focusBoard"><div class="focus-level-toast" id="focusLevelToast">LEVEL 2</div></div>
+  <button class="btn secondary focus-end-btn" onclick="stopFocus()">중단하고 돌아가기</button>
+</section>
+
+<section class="screen theme-focus" id="focusComplete">
+  <div class="panel complete"><div class="ring" style="border-color:rgba(143,170,146,.58);background:rgba(143,170,146,.08);box-shadow:0 0 45px rgba(143,170,146,.16)">◎</div><p class="eyebrow">Focus Complete</p><h1>FOCUS COMPLETE</h1>
+  <p class="desc" id="focusCompleteDesc">목표에 주의를 모으는 시간을 마쳤습니다.</p>
+  <div class="focus-result-grid"><div class="focus-result-card"><small>정확도</small><strong id="resultAccuracy">—</strong></div><div class="focus-result-card"><small>평균 반응속도</small><strong id="resultReaction">—</strong></div><div class="focus-result-card"><small>정확한 터치</small><strong id="resultHits">—</strong></div><div class="focus-result-card"><small>오터치</small><strong id="resultMisses">—</strong></div></div>
+  <div class="focus-feedback"><span class="focus-feedback-title">TODAY'S FOCUS</span><div id="focusFeedback"></div></div>
+  <div class="stack"><button class="btn primary" style="background:linear-gradient(135deg,var(--focus),#718d75)" onclick="restartLastFocus()">다시 시작</button><button class="btn secondary" onclick="openFocus()">모드 선택</button><button class="btn secondary" onclick="goHome()">메인으로</button></div></div>
+</section>
+</main>
+<div class="breath-modal" id="breathEndModal">
+  <div class="breath-modal-card">
+    <h3>여기까지 하시겠어요?</h3>
+    <p>지금 이어서 호흡하거나, 처음부터 다시 시작하거나, 메인 화면으로 돌아갈 수 있어요.</p>
+    <div class="breath-modal-actions">
+      <button class="btn primary" style="background:linear-gradient(135deg,var(--breath),#cb7f4f)" onclick="continueBreath()">계속하기</button>
+      <button class="btn secondary" onclick="restartBreath()">다시 시작</button>
+      <button class="btn secondary" onclick="finishBreathToHome()">메인으로</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const screenIds=["home","resetSituation","resetThoughts","resetRelease","resetAction","resetComplete","breathIntro","breathPrep","breathPlay","breathComplete","focusIntro","focusDifficulty","focusPrep","focusPlay","focusComplete"];
+const badge=document.getElementById("badge"),progressFill=document.getElementById("progressFill"),toast=document.getElementById("toast");
+function showScreen(id,progress=0,label="HOME"){screenIds.forEach(x=>document.getElementById(x).classList.toggle("active",x===id));progressFill.style.width=progress+"%";badge.textContent=label;window.scrollTo({top:0,behavior:"smooth"})}
+function goHome(){stopBreathTimers();closeBreathEndModal();stopFocusTimer();stopAmbient();showScreen("home",0,"HOME")}
+function vibrate(p=18){if(navigator.vibrate)navigator.vibrate(p)}
+function notify(t){toast.textContent=t;toast.classList.add("show");clearTimeout(notify.t);notify.t=setTimeout(()=>toast.classList.remove("show"),1600)}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* SOUND */
+let soundEnabled=true,audioCtx=null,ambientNodes=[];
+function ensureAudio(){if(!soundEnabled)return null;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
+function tone(freq=520,duration=.08,type="sine",gain=.035,delay=0){const ctx=ensureAudio();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,ctx.currentTime+delay);g.gain.setValueAtTime(0,ctx.currentTime+delay);g.gain.linearRampToValueAtTime(gain,ctx.currentTime+delay+.012);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+delay+duration);o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+delay);o.stop(ctx.currentTime+delay+duration+.03)}
+function soundCorrect(){tone(620,.07,"sine",.025);tone(830,.08,"sine",.018,.035)}
+function soundWrong(){tone(185,.12,"sine",.022)}
+function soundStart(){tone(420,.12,"sine",.02);tone(620,.15,"sine",.018,.09)}
+function soundComplete(){tone(440,.16,"sine",.022);tone(590,.18,"sine",.02,.11);tone(760,.24,"sine",.018,.23)}
+function stopAmbient(){ambientNodes.forEach(n=>{try{n.stop?.();n.disconnect?.()}catch(e){}});ambientNodes=[]}
+function startAmbient(kind="focus"){stopAmbient();const ctx=ensureAudio();if(!ctx)return;const master=ctx.createGain();master.gain.value=kind==="breath"?.012:.007;master.connect(ctx.destination);const freqs=kind==="breath"?[110,164.8,220]:[98,146.8,196];freqs.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;g.gain.value=[.5,.28,.18][i];o.connect(g).connect(master);o.start();ambientNodes.push(o,g)});ambientNodes.push(master)}
+function toggleSound(){soundEnabled=!soundEnabled;document.getElementById("soundToggle").textContent=soundEnabled?"SOUND ON":"SOUND OFF";document.getElementById("soundToggle").classList.toggle("off",!soundEnabled);if(!soundEnabled)stopAmbient();else ensureAudio()}
+
+/* RESET */
+const situationNames={before:"경기 전",during:"경기 중",after:"경기 후"};
+const thoughts={
+before:["너무 긴장돼","잘해야만 해","무조건 이겨야 해","실수하면 어떡하지?","첫 시작을 망칠 것 같아","상대가 너무 강해 보여","준비가 부족한 것 같아","결과가 자꾸 생각나","기대에 못 미칠까 봐 걱정돼","몸이 무거운 것 같아","집중이 잘 안 돼","마음이 너무 급해","사람들이 어떻게 볼까?","내가 불리한 것 같아","컨디션이 평소와 달라","중요한 순간에 흔들릴 것 같아","점수가 부족할 것 같아","오늘은 잘 안 될 것 같아","상대 기록이 신경 쓰여","첫 동작이 걱정돼","너무 많이 생각하고 있어","자신감이 떨어진 것 같아","몸이 굳는 느낌이야","주변 분위기가 부담스러워"],
+during:["방금 왜 그랬지?","또 실수하면 어떡하지?","흐름을 놓쳤어","점수가 부족해","상대에게 밀리는 것 같아","마음이 너무 급해","몸이 굳었어","판정이 신경 쓰여","다음 플레이가 걱정돼","짜증이 나","아까 선택이 잘못됐어","이미 늦은 것 같아","상대가 너무 잘하고 있어","집중이 끊겼어","내 역할을 못 하고 있어","실수가 계속 생각나","팀원에게 미안해","왜 내 뜻대로 안 되지?","지금 반드시 만회해야 해","결과를 뒤집어야 해","호흡이 빨라졌어","머릿속이 복잡해","다음에도 안 될 것 같아","내가 분위기를 망친 것 같아"],
+after:["그 실수가 계속 생각나","결과가 너무 아쉬워","내가 부족한 것 같아","다시 되돌리고 싶어","사람들이 어떻게 볼까?","왜 그렇게 했을까?","기회를 놓친 것 같아","자신감이 떨어졌어","다음 경기도 걱정돼","잘한 게 없는 것 같아","더 잘할 수 있었는데","팀원에게 미안해","결과를 받아들이기 어려워","내 준비가 부족했던 것 같아","판정이 계속 신경 쓰여","상대와 비교하게 돼","모든 게 실패한 것 같아","오늘 경기만 생각나","다음에도 반복될 것 같아","내 선택이 틀렸던 것 같아","주변 기대에 못 미쳤어","감정이 가라앉지 않아","몸과 마음이 지쳤어","아무것도 하고 싶지 않아"]};
+const instructions=[
+"이런 생각이 드는 것은 자연스러운 일입니다.<br>지금은 잠시 내려놓아도 괜찮아요.<br><strong>생각을 터치해 리셋해보세요.</strong>",
+"이 생각을 억지로 없애지 않아도 괜찮습니다.<br>잠시 화면 밖으로 보내고 지금으로 돌아와보세요.<br><strong>생각을 터치해 리셋해보세요.</strong>",
+"지나간 일과 아직 오지 않은 결과는 잠시 내려놓습니다.<br>지금 내가 할 수 있는 것에 집중해볼게요.<br><strong>생각을 터치해 리셋해보세요.</strong>",
+"이 생각이 다시 떠올라도 괜찮습니다.<br>그때마다 잠시 멈추고 다시 리셋할 수 있어요.<br><strong>화면의 생각을 직접 터치하세요.</strong>"
+];
+const commonActions=[
+["◌","천천히 호흡 3회"],
+["💧","물 한 모금 마시기"],
+["〰","몸 가볍게 털기"],
+["◐","10초 동안 눈 감기"]
+];
+const situActions={
+before:[
+["▶","첫 동작 떠올리기"],
+["✓","장비 다시 확인하기"],
+["⚡","워밍업 상태 확인하기"],
+["⌖","오늘의 수행 목표 떠올리기"],
+["♫","익숙한 음악 잠깐 듣기"]
+],
+during:[
+["1","다음 한 번만 정하기"],
+["☏","팀원과 짧게 소통하기"],
+["⊙","시선을 기준점에 두기"],
+["◆","내 역할 다시 확인하기"],
+["↺","짧게 리셋 신호 사용하기"]
+],
+after:[
+["♨","샤워하기"],
+["◒","식사 또는 간식 챙기기"],
+["↔","가볍게 스트레칭하기"],
+["✎","오늘 잘한 점 하나 적기"],
+["☾","수면 준비 시작하기"]
+]};
+let reset={situation:null,shown:[],selected:[],releaseIndex:0,action:null};
+function openReset(){reset={situation:null,shown:[],selected:[],releaseIndex:0,action:null};showScreen("resetSituation",12,"RESET")}
+function chooseSituation(s){reset.situation=s;reset.shown=shuffle(thoughts[s]).slice(0,14);reset.selected=[];document.getElementById("situationName").textContent=situationNames[s];renderThoughts();showScreen("resetThoughts",28,"RESET 1")}
+function renderThoughts(){const g=document.getElementById("thoughtGrid");g.innerHTML="";reset.shown.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>toggleThought(t,b);g.appendChild(b)});updateThoughtCount()}
+function toggleThought(t,b){const i=reset.selected.indexOf(t);if(i>=0){reset.selected.splice(i,1);b.classList.remove("selected")}else{if(reset.selected.length>=3){notify("생각은 3개까지 선택할 수 있어요.");return}reset.selected.push(t);b.classList.add("selected");vibrate();tone(430,.05,"sine",.015)}updateThoughtCount()}
+function updateThoughtCount(){document.getElementById("thoughtCount").textContent=reset.selected.length+" / 3";document.getElementById("releaseStart").disabled=reset.selected.length!==3}
+function startRelease(){reset.releaseIndex=0;showRelease();showScreen("resetRelease",52,"RESET 2")}
+function showRelease(){document.getElementById("releaseInstruction").innerHTML=instructions[reset.releaseIndex%instructions.length];document.getElementById("releaseText").textContent=reset.selected[reset.releaseIndex];document.getElementById("releaseStatus").textContent=(reset.releaseIndex+1)+" / 3";const b=document.getElementById("releaseButton");b.classList.remove("out");b.disabled=false}
+function releaseThought(){const b=document.getElementById("releaseButton");if(b.disabled)return;b.disabled=true;b.classList.add("out");vibrate([20,30,30]);tone(260,.12,"sine",.018);setTimeout(()=>{reset.releaseIndex++;if(reset.releaseIndex<3)showRelease();else{renderActions();showScreen("resetAction",78,"RESET 3")}},1350)}
+function renderActions(){
+const g=document.getElementById("actionGrid");
+g.innerHTML="";
+reset.action=null;
+document.getElementById("actionComplete").disabled=true;
+addCat("모든 상황에서 할 수 있는 행동");
+shuffle(commonActions).forEach(addAction);
+addCat(situationNames[reset.situation]+"에 도움이 되는 행동");
+shuffle(situActions[reset.situation]).forEach(addAction);
+addCat("나에게 맞는 다른 행동");
+addAction(["＋","지금 떠오른 나만의 행동"]);
+}
+function addCat(t){const d=document.createElement("div");d.className="cat";d.textContent=t;document.getElementById("actionGrid").appendChild(d)}
+function addAction(a){const b=document.createElement("button");b.className="action";b.dataset.value=a[1];b.innerHTML=`<div class="ico">${a[0]}</div><div class="lab">${a[1]}</div>`;b.onclick=()=>{reset.action=a[1];document.querySelectorAll(".action").forEach(x=>x.classList.toggle("selected",x===b));document.getElementById("actionComplete").disabled=false;vibrate()};document.getElementById("actionGrid").appendChild(b)}
+function finishReset(){document.getElementById("finalAction").textContent=reset.action;showScreen("resetComplete",100,"COMPLETE")}
+
+/* BREATH */
+let breathTimers=[],breathRound=0,breathPhaseSeconds=0,breathRunning=false,breathAnimation=null;
+function openBreath(){stopBreathTimers();stopAmbient();closeBreathEndModal();showScreen("breathIntro",0,"BREATH")}
+function stopBreathTimers(){breathTimers.forEach(id=>{clearTimeout(id);clearInterval(id)});breathTimers=[];if(breathAnimation){breathAnimation.cancel();breathAnimation=null}breathRunning=false}
+function startBreath(){
+  stopBreathTimers();closeBreathEndModal();breathRound=0;ensureAudio();startAmbient("breath");soundStart();showScreen("breathPrep",12,"BREATH");runBreathPreparation();
+}
+function runBreathPreparation(){
+  const el=document.getElementById("prepMessage");
+  const steps=[
+    {text:"편안한 자세를 만들어보세요.",ms:2800},
+    {text:"턱과 어깨의 힘을 가볍게 빼보세요.",ms:2800},
+    {text:"지금은 호흡에만 집중합니다.",ms:2600},
+    {text:"3",ms:1850,count:true},
+    {text:"2",ms:1850,count:true},
+    {text:"1",ms:1850,count:true}
+  ];
+  let i=0;
+  const next=()=>{
+    if(i>=steps.length){showScreen("breathPlay",35,"BREATH");breathRunning=true;runBreathCycle();return}
+    const step=steps[i++];
+    el.className=step.count?"prep-message prep-countdown":"prep-message";
+    el.classList.remove("show");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.textContent=step.text;el.classList.add("show")}));
+    breathTimers.push(setTimeout(next,step.ms));
+  };
+  next();
+}
+function setBreathPhase(word,seconds,cls,guide){
+  const c=document.getElementById("breathCircle");
+  c.className="breath-circle "+cls;
+  document.getElementById("breathWord").textContent=word;
+  document.getElementById("breathGuide").textContent=guide;
+  breathPhaseSeconds=seconds;
+  document.getElementById("breathCount").textContent=seconds+"초";
+
+  if(breathAnimation)breathAnimation.cancel();
+  const fromScale=cls==="inhale"?.88:1.25;
+  const toScale=cls==="inhale"?1.25:.88;
+  breathAnimation=c.animate(
+    [{transform:`scale(${fromScale})`},{transform:`scale(${toScale})`}],
+    {duration:seconds*1000,easing:"cubic-bezier(.45,0,.55,1)",fill:"forwards"}
+  );
+
+  const id=setInterval(()=>{
+    breathPhaseSeconds--;
+    document.getElementById("breathCount").textContent=Math.max(0,breathPhaseSeconds)+"초"
+  },1000);
+  breathTimers.push(id);
+  const stopId=setTimeout(()=>clearInterval(id),seconds*1000);
+  breathTimers.push(stopId);
+  if(cls==="exhale"){
+    const wave=document.getElementById("breathWave");
+    wave.classList.remove("release");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>wave.classList.add("release")));
+  }
+}
+function runBreathCycle(){
+  if(!breathRunning)return;
+  document.getElementById("breathRound").textContent="완료한 호흡 "+breathRound+"회";
+  setBreathPhase("들이마시기",4,"inhale","코로 천천히 들이마시세요.");
+  breathTimers.push(setTimeout(()=>{
+    if(!breathRunning)return;
+    setBreathPhase("내쉬기",6,"exhale","길게 내쉬며 어깨와 턱의 힘을 빼보세요.");
+    breathTimers.push(setTimeout(()=>{
+      if(!breathRunning)return;
+      breathRound++;
+      runBreathCycle();
+    },6000));
+  },4000));
+}
+function openBreathEndModal(){
+  if(!breathRunning)return;
+  breathRunning=false;
+  stopBreathTimers();
+  document.getElementById("breathEndModal").classList.add("show");
+}
+function closeBreathEndModal(){document.getElementById("breathEndModal").classList.remove("show")}
+function continueBreath(){
+  closeBreathEndModal();
+  showScreen("breathPlay",35,"BREATH");
+  breathRunning=true;
+  runBreathCycle();
+}
+function restartBreath(){closeBreathEndModal();startBreath()}
+function finishBreathToHome(){
+  closeBreathEndModal();
+  document.getElementById("breathCompleteText").textContent=breathRound+"번의 호흡을 마쳤습니다. 지금 몸의 긴장 정도를 한 번 확인하세요.";
+  stopAmbient();soundComplete();showScreen("breathComplete",100,"COMPLETE");
+}
+
+/* FOCUS */
+const focusShapes=["●","▲","■","◆","★","⬟","✦","✚","⬢","▼","○","△","□","◇"];
+const focusColors=["#b8c8b3","#d7b28d","#c58f94","#92a9b8","#b4a1bd","#d0c68f"];
+const feedbackLibrary={
+  flow:["현재 집중이 안정적으로 이어졌습니다. 이 흐름을 유지한 채 다음 플레이로 이동해보세요.","필요한 자극을 빠르고 정확하게 선택했습니다. 경기에서도 첫 판단을 믿어보세요.","속도와 정확도가 고르게 유지되었습니다. 지금의 리듬을 그대로 가져가세요.","주의가 한곳에 잘 모였습니다. 결과보다 눈앞의 정보에 계속 집중해보세요."],
+  precise:["실수가 적은 안정적인 집중을 보여주었습니다. 경기에서는 조금 더 자신 있게 반응해도 좋습니다.","정확하게 확인하고 선택하는 힘이 돋보였습니다. 첫 선택을 믿고 이어가 보세요.","속도를 서두르지 않고 필요한 정보에 집중했습니다. 안정적인 출발에 적합한 상태입니다.","주의가 흔들리지 않고 정확하게 유지되었습니다. 다음에는 편안한 속도 상승을 시도해보세요."],
+  quick:["반응 속도가 빠르게 나타났습니다. 다음에는 첫 순간에 목표를 한 번 더 확인해 정확도를 함께 유지해보세요.","빠른 전환이 강점으로 나타났습니다. 속도는 유지하되 불필요한 터치를 조금만 줄여보세요.","목표를 발견하는 속도가 좋았습니다. 경기에서도 빠른 판단 뒤 짧게 확인하는 리듬을 사용해보세요.","주의 전환이 민첩했습니다. 다음 시도에서는 속도와 정확도의 균형을 맞춰보세요."],
+  reset:["오늘은 주의가 잠시 분산되는 순간이 있었습니다. 한 번 깊게 내쉰 뒤 목표 하나부터 다시 바라보세요.","빠르게 따라가려는 과정에서 오터치가 나타났습니다. 속도를 낮추고 첫 목표에 시선을 고정해보세요.","집중이 흔들려도 다시 돌아온 순간이 있었습니다. 호흡을 정리한 뒤 편안하게 한 번 더 시도해보세요.","현재 상태를 확인한 것으로 충분합니다. 다음에는 정확한 한 번을 이어가는 데 집중해보세요."],
+  steady:["집중이 전반적으로 안정적으로 유지되었습니다. 지금처럼 한 번에 하나의 정보에 반응해보세요.","필요한 자극을 꾸준히 따라갔습니다. 경기에서도 다음 한 장면에 주의를 이어가세요.","주의가 다시 목표로 돌아오는 흐름이 좋았습니다. 지금의 안정감을 유지해보세요.","충분히 좋은 집중 준비가 이루어졌습니다. 서두르지 말고 자신의 리듬으로 시작하세요."]
+};
+let focus={mode:null,difficulty:"normal",duration:45,remaining:45,hits:0,misses:0,reactions:[],level:1,startAt:0,roundStart:0,timer:null,spawnTimer:null,phaseTimer:null,phase:"search",lastMode:null,lastDifficulty:"normal",active:false,target:null};
+function openFocus(){stopFocusTimer();stopAmbient();showScreen("focusIntro",0,"FOCUS")}
+function openChallengeDifficulty(){showScreen("focusDifficulty",10,"FOCUS")}
+function selectFocusMode(mode){focus.mode=mode;focus.difficulty="normal";prepareFocus()}
+function selectChallenge(difficulty){focus.mode="challenge";focus.difficulty=difficulty;prepareFocus()}
+function restartLastFocus(){focus.mode=focus.lastMode;focus.difficulty=focus.lastDifficulty;prepareFocus()}
+function stopFocusTimer(){[focus.timer,focus.spawnTimer,focus.phaseTimer].forEach(x=>{if(x){clearInterval(x);clearTimeout(x)}});focus.timer=focus.spawnTimer=focus.phaseTimer=null;focus.active=false}
+function stopFocus(){stopFocusTimer();stopAmbient();openFocus()}
+function prepareFocus(){stopFocusTimer();ensureAudio();startAmbient("focus");focus.lastMode=focus.mode;focus.lastDifficulty=focus.difficulty;const prep={search:["탐색 모드","목표 도형만 선택합니다.","▲"],track:["추적 모드","나타나는 목표에 주의를 이어갑니다.","●"],challenge:["챌린지 모드","탐색과 추적의 변화에 맞춰 집중합니다.","◆"]}[focus.mode];document.getElementById("focusPrepEyebrow").textContent=prep[0];document.getElementById("focusPrepTitle").textContent=prep[1];document.getElementById("focusPrepDesc").textContent="빠르게보다 정확하게. 틀려도 바로 다음 목표로 돌아옵니다.";document.getElementById("focusPrepSymbol").textContent=prep[2];showScreen("focusPrep",20,"FOCUS");let n=3;document.getElementById("focusPrepCount").textContent=n;soundStart();const id=setInterval(()=>{n--;if(n>0){document.getElementById("focusPrepCount").textContent=n;tone(360+n*70,.07,"sine",.015)}else{clearInterval(id);document.getElementById("focusPrepCount").textContent="START";setTimeout(startFocus,520)}},850)}
+function startFocus(){const durations={search:45,track:45,challenge:{easy:60,normal:70,hard:75}[focus.difficulty]};focus={...focus,duration:durations[focus.mode],remaining:durations[focus.mode],hits:0,misses:0,reactions:[],level:1,startAt:performance.now(),roundStart:performance.now(),timer:null,spawnTimer:null,phaseTimer:null,phase:"search",active:true,target:null};showScreen("focusPlay",40,"FOCUS");document.getElementById("focusModeLabel").textContent=focus.mode==="challenge"?`CHALLENGE · ${focus.difficulty.toUpperCase()}`:focus.mode.toUpperCase();updateFocusHud();renderFocusRound();focus.timer=setInterval(()=>{focus.remaining=Math.max(0,focus.remaining-1);updateFocusHud();updateAutomaticLevel();if(focus.remaining<=0)finishFocus()},1000);if(focus.mode==="challenge")scheduleChallengePhase()}
+function updateAutomaticLevel(){let next=1;if(focus.mode==="challenge"){const elapsed=focus.duration-focus.remaining;next=1+Math.floor(elapsed/(focus.difficulty==="easy"?20:focus.difficulty==="normal"?17:15));next=Math.min(next,4)}else{const elapsed=focus.duration-focus.remaining;next=1+Math.floor(elapsed/11);next=Math.min(next,4)}if(next!==focus.level){focus.level=next;showFocusLevel();renderFocusRound()} }
+function showFocusLevel(){const t=document.getElementById("focusLevelToast");t.textContent="LEVEL "+focus.level;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),900);tone(520,.08,"sine",.018);tone(690,.1,"sine",.014,.06)}
+function scheduleChallengePhase(){clearTimeout(focus.phaseTimer);const pace={easy:16,normal:14,hard:12}[focus.difficulty]*1000;focus.phaseTimer=setTimeout(()=>{if(!focus.active)return;focus.phase=focus.phase==="search"?"track":"search";document.getElementById("focusLevelToast").textContent=focus.phase==="search"?"탐색으로 전환":"추적으로 전환";document.getElementById("focusLevelToast").classList.add("show");soundStart();setTimeout(()=>document.getElementById("focusLevelToast").classList.remove("show"),900);renderFocusRound();scheduleChallengePhase()},pace)}
+function updateFocusHud(){const total=focus.hits+focus.misses;const acc=total?Math.round(focus.hits/total*100):100;const avg=focus.reactions.length?Math.round(focus.reactions.reduce((a,b)=>a+b,0)/focus.reactions.length):0;document.getElementById("focusAccuracy").textContent=acc+"%";document.getElementById("focusReaction").textContent=avg?avg+"ms":"—";document.getElementById("focusLevel").textContent=focus.level;document.getElementById("focusTime").textContent=`00:${String(focus.remaining).padStart(2,"0")}`}
+function currentMode(){return focus.mode==="challenge"?focus.phase:focus.mode}
+function renderFocusRound(){if(!focus.active)return;clearTimeout(focus.spawnTimer);const mode=currentMode();if(mode==="search")renderSearch();else renderTrack()}
+function boardSize(){const b=document.getElementById("focusBoard");return {b,w:Math.max(290,b.clientWidth),h:Math.max(420,b.clientHeight)}}
+function randomPos(w,h,size,used=[]){let x=0,y=0,tries=0;do{x=8+Math.random()*(w-size-16);y=8+Math.random()*(h-size-16);tries++}while(used.some(p=>Math.hypot(p.x-x,p.y-y)<size*.95)&&tries<80);return{x,y}}
+function pickTarget(){const base=focusShapes.slice(0,focus.level<3?8:focusShapes.length);const shape=base[Math.floor(Math.random()*base.length)];const color=focusColors[Math.floor(Math.random()*(focus.level<2?2:focusColors.length))];return{shape,color}}
+function renderSearch(){const {b,w,h}=boardSize();b.querySelectorAll(".focus-item").forEach(x=>x.remove());focus.target=pickTarget();const count=6+focus.level*3+(focus.mode==="challenge"&&focus.difficulty==="hard"?3:0);const size=Math.max(42,66-focus.level*5);document.getElementById("focusInstruction").innerHTML=`<span class="focus-target-guide">이 목표만 터치 <b style="color:${focus.target.color}">${focus.target.shape}</b></span>`;const used=[];const targetIndex=Math.floor(Math.random()*count);for(let i=0;i<count;i++){const p=randomPos(w,h,size,used);used.push(p);const btn=document.createElement("button");btn.className="focus-item";btn.style.cssText=`left:${p.x}px;top:${p.y}px;width:${size}px;height:${size}px;font-size:${size*.63}px;color:${i===targetIndex?focus.target.color:chooseDistractorColor(focus.target.color)};`;let isTarget=i===targetIndex;let shape=isTarget?focus.target.shape:chooseDistractorShape(focus.target.shape);if(focus.level>=4&&Math.random()<.35)shape=focus.target.shape;btn.textContent=shape;btn.onclick=()=>handleFocusTap(isTarget,btn);b.appendChild(btn)}focus.roundStart=performance.now();focus.spawnTimer=setTimeout(()=>{if(focus.active&&currentMode()==="search"){focus.misses++;flashError();renderSearch();updateFocusHud()}},searchTimeout())}
+function chooseDistractorShape(target){let options=focus.level>=3?focusShapes:focusShapes.slice(0,8);options=options.filter(x=>x!==target);return options[Math.floor(Math.random()*options.length)]}
+function chooseDistractorColor(target){if(focus.level===1)return focusColors.find(c=>c!==target)||focusColors[1];if(focus.level>=3&&Math.random()<.4)return target;const c=focusColors.filter(x=>x!==target);return c[Math.floor(Math.random()*c.length)]}
+function searchTimeout(){let base=2900-focus.level*330;if(focus.mode==="challenge")base-=focus.difficulty==="hard"?350:focus.difficulty==="easy"?-250:0;return Math.max(1150,base)}
+function renderTrack(){const {b,w,h}=boardSize();b.querySelectorAll(".focus-item").forEach(x=>x.remove());document.getElementById("focusInstruction").innerHTML='<span class="focus-target-guide">나타나는 목표를 계속 따라가세요 <b>●</b></span>';const size=Math.max(43,67-focus.level*5);const target=pickTarget();const used=[];const p=randomPos(w,h,size,used);const btn=document.createElement("button");btn.className="focus-item track-target";btn.style.cssText=`left:${p.x}px;top:${p.y}px;width:${size}px;height:${size}px;font-size:${size*.55}px;color:${target.color}`;btn.textContent=target.shape;btn.onclick=()=>handleFocusTap(true,btn);b.appendChild(btn);used.push(p);const dCount=Math.max(0,focus.level-1+(focus.mode==="challenge"?1:0));for(let i=0;i<dCount;i++){const d=document.createElement("button");const dp=randomPos(w,h,size,used);used.push(dp);d.className="focus-item track-distractor";d.style.cssText=`left:${dp.x}px;top:${dp.y}px;width:${size}px;height:${size}px;font-size:${size*.5}px;color:${chooseDistractorColor(target.color)}`;d.textContent=focus.level>=3&&Math.random()<.5?target.shape:chooseDistractorShape(target.shape);d.onclick=()=>handleFocusTap(false,d);b.appendChild(d)}focus.roundStart=performance.now();focus.spawnTimer=setTimeout(()=>{if(focus.active&&currentMode()==="track"){focus.misses++;flashError();renderTrack();updateFocusHud()}},trackTimeout())}
+function trackTimeout(){let base=2350-focus.level*280;if(focus.mode==="challenge")base-=focus.difficulty==="hard"?300:focus.difficulty==="easy"?-250:0;return Math.max(1000,base)}
+function handleFocusTap(correct,el){if(!focus.active)return;if(correct){clearTimeout(focus.spawnTimer);focus.hits++;focus.reactions.push(Math.round(performance.now()-focus.roundStart));soundCorrect();vibrate(12);el.style.transform="scale(.82)";el.style.opacity="0";setTimeout(renderFocusRound,90)}else{focus.misses++;soundWrong();vibrate(16);flashError();el.style.opacity=".2";el.disabled=true;updateFocusHud()}}
+function flashError(){const b=document.getElementById("focusBoard");b.classList.remove("error");requestAnimationFrame(()=>b.classList.add("error"));setTimeout(()=>b.classList.remove("error"),300)}
+function finishFocus(){if(!focus.active)return;stopFocusTimer();stopAmbient();soundComplete();const total=focus.hits+focus.misses;const acc=total?Math.round(focus.hits/total*100):0;const avg=focus.reactions.length?Math.round(focus.reactions.reduce((a,b)=>a+b,0)/focus.reactions.length):0;document.getElementById("resultAccuracy").textContent=acc+"%";document.getElementById("resultReaction").textContent=avg?avg+"ms":"—";document.getElementById("resultHits").textContent=focus.hits+"회";document.getElementById("resultMisses").textContent=focus.misses+"회";document.getElementById("focusCompleteDesc").textContent={search:"필요한 자극을 선택하는 탐색 훈련을 마쳤습니다.",track:"목표에 주의를 유지하고 이동하는 훈련을 마쳤습니다.",challenge:"탐색과 추적을 전환하는 집중 훈련을 마쳤습니다."}[focus.mode];document.getElementById("focusFeedback").textContent=chooseFeedback(acc,avg);showScreen("focusComplete",100,"COMPLETE")}
+function chooseFeedback(acc,avg){let key="steady";if(acc>=96&&avg&&avg<=750)key="flow";else if(acc>=96)key="precise";else if(avg&&avg<=600&&acc<91)key="quick";else if(acc<82||focus.misses>=Math.max(5,focus.hits*.25))key="reset";const arr=feedbackLibrary[key];return arr[Math.floor(Math.random()*arr.length)]}
+</script>
+</body>
+</html>
